@@ -1,236 +1,101 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Himalayan salt caravans</title>
-<meta name="claude:search" content="An animated, illustrated explainer of a scholarly chapter on salt and grain barter between Tibet and Nepal. Play or scrub a caravan down a mountain route as yaks give way to goats and mules, try the barter rates, and see a day on the trail, a night camp and a history timeline. Sky blue, ochre and dark red drawings.">
+<meta name="claude:search" content="A 3D animated explainer, built with three.js, of a scholarly chapter on salt and grain barter between Tibet and Nepal. Scroll or press play to fly through a low-poly Himalayan world with yaks, goats and mules, a night camp, a barter calculator with copper pots, prayer flags and a modern road. Scrollytelling story with white cards over a blue, ochre and dark red landscape.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Laila:wght@600;700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10202b);--ink:light-dark(#1d1a1a,#f3efe8);--soft:light-dark(#574f4c,#b9c3c8);--sky:light-dark(#8ed0ec,#163c54);--far:light-dark(#b9e0f0,#24506a);--mid:light-dark(#7fb0c8,#1c4359);--snow:light-dark(#fff,#c9dde6);--earth:light-dark(#d9a15f,#6b4527);--earth2:light-dark(#c0854a,#55351d);--red:light-dark(#a8242c,#f08078);--line:light-dark(#d8d0c8,#35505f);--grain:light-dark(#e2a91f,#e9b93f);--salt:light-dark(#f4f8fa,#fff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#1d1a1a;--soft:#574f4c;--red:#a8242c;--line:#d8d0c8}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Laila,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:21px}
-p{margin:0;max-width:66ch}
-.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
-.in{max-width:1240px;margin:auto;display:grid;gap:22px}
-.sky{background:var(--sky)}.earth{background:var(--earth)}
-#hero{padding-bottom:0}#hero .in{gap:10px}
-#stage{display:block;width:100%;height:clamp(330px,52vh,430px);background:var(--sky)}
-svg text{font-family:Mukta,"Segoe UI",sans-serif;font-weight:600;fill:var(--ink)}
-#panel{padding-block:18px 34px}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:600 16px Mukta,"Segoe UI",sans-serif;min-height:44px;padding:6px 18px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
-button[aria-pressed=true],#play{background:var(--ink);color:var(--bg)}
+body{margin:0;background:#8ed0ec;color:var(--ink);font:17px/1.5 Mukta,"Segoe UI",sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.2;background:#1d1a1a;color:#fff;padding:4px 9px;border-radius:4px;visibility:hidden}
+main{position:relative;pointer-events:none}
+section{min-height:190vh;min-height:190svh;display:flex;align-items:center;padding:80px 16px 24px max(4vw,16px)}
+section:first-child{min-height:100vh;min-height:100svh}
+.card{pointer-events:auto;width:min(430px,38vw);background:#fff;border-radius:8px;padding:24px 26px;display:grid;gap:12px;box-shadow:0 10px 30px #0003}
+h1,h2{font-family:Laila,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,42px)}h2{font-size:clamp(25px,2.5vw,31px)}
+p,ul{margin:0}ul{padding:0;list-style:none;display:grid;gap:8px}
+li{border-top:1px solid var(--line);padding-top:8px}li b:first-child{color:var(--red)}
+.cap{font-size:14px;line-height:1.4;color:var(--soft)}
+button{font:600 16px Mukta,"Segoe UI",sans-serif;min-height:44px;min-width:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],#play{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
-input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--ink);cursor:pointer}
-#now{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 32px;min-height:118px}
-#now p{font-size:17px}#now b{display:block}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;align-items:start}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px}
-.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
-.months svg{width:100%;height:auto;display:block}
-.key{display:grid;grid-template-columns:7fr 5fr;gap:4px;font-weight:600}
-.key span{border-top:4px solid var(--grain);padding-top:6px}.key span+span{border-color:var(--red)}
-.trade{display:grid;gap:18px}
-.row{display:grid;grid-template-columns:210px 1fr;gap:6px 24px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
-.row strong{font:600 30px/1.1 Laila,Georgia,serif;display:block}
-.row.top strong{color:var(--red)}
-.pots{display:flex;flex-wrap:wrap;gap:4px}.pots svg{width:38px;height:36px;animation:pop .35s both}
-@keyframes pop{from{transform:translateY(-14px);opacity:0}}
-.scene{width:100%;height:auto;display:block;border-radius:6px;margin-bottom:12px}
-.day{display:grid;grid-template-columns:8fr 6fr 2fr 8fr;gap:3px}
-.day div{padding:12px 10px;color:#1d1a1a;font-size:15px;line-height:1.3}.day b{display:block;font-size:16px}
-.night{background:#152a3d;color:#f3efe8}.night .cap{color:#cfd9de}
-.night svg text{fill:#fff}
-ol.time{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.time li{display:grid;grid-template-columns:170px 1fr;gap:4px 28px;padding:16px 0;border-top:2px solid color-mix(in srgb,var(--ink) 35%,transparent)}
-.time b{font:600 26px/1.15 Laila,Georgia,serif}
-.cap{font-size:15px;color:var(--soft)}
-.sky .cap,.earth .cap{color:var(--ink)}
-.leg{transform-box:fill-box;transform-origin:50% 0;animation:walk .7s ease-in-out infinite alternate}
-.leg.b{animation-direction:alternate-reverse}
-.still .leg{animation-play-state:paused}
-@keyframes walk{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
-.smoke{animation:smoke 4s linear infinite}@keyframes smoke{from{transform:translateY(12px);opacity:0}30%{opacity:.75}to{transform:translate(16px,-52px);opacity:0}}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl .45s ease-in-out infinite alternate}@keyframes fl{from{transform:scale(1,.86)}to{transform:scale(.9,1.12)}}
-.spark{animation:spark 1.6s linear infinite}@keyframes spark{from{transform:none;opacity:1}to{transform:translate(8px,-70px);opacity:0}}
-.flag{transform-box:fill-box;transform-origin:50% 0;animation:flag 1.2s ease-in-out infinite alternate}@keyframes flag{from{transform:skewX(-9deg)}to{transform:skewX(12deg)}}
-.give{animation:give 5s ease-in-out infinite}.take{animation:take 5s ease-in-out infinite}
-@keyframes give{0%,20%{transform:none}60%,100%{transform:translateX(130px)}}@keyframes take{0%,20%{transform:none}60%,100%{transform:translateX(-130px)}}
-.paper{animation:paper 5s linear infinite}@keyframes paper{from{transform:translate(0,30px);opacity:0}25%{opacity:1}to{transform:translate(90px,-60px) rotate(40deg);opacity:0}}
-@media(max-width:760px){.two,.three{grid-template-columns:1fr}#now{grid-template-columns:1fr;min-height:250px;align-content:start}.row,.time li{grid-template-columns:1fr}.day{grid-template-columns:1fr}#camp text{font-size:40px}.pots svg{width:32px;height:30px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body>
-
-<header id="hero" class="band sky"><div class="in">
-<h1>How salt walked over the Himalayas to become bread</h1>
-<p>Tibet’s high lakes have salt but almost no grain. Nepal’s warm valleys have grain but no salt. For centuries, caravans joined the two. Follow one down the Kali Gandaki route.</p>
-</div></header>
-<svg id="stage" role="img" aria-label="Animated side view of the route from a Tibetan salt lake at about 4,500 metres down to Pokhara, with yaks, then goats, then mules carrying salt"></svg>
-<section id="panel" class="band earth"><div class="in">
-<div class="ctl"><button id="play">Pause</button><button id="down" aria-pressed="true">Salt going down</button><button id="up" aria-pressed="false">Grain going up</button><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position along the route"></div>
-<div id="now"></div>
-<p class="cap">Not to scale. Heights are approximate, read from the article’s own diagram. In reality each leg happens in a different season and with different owners, like a relay.</p>
-</div></section>
-
-<section class="band"><div class="in">
-<h2>Why go? The barley runs out</h2>
-<p>In Dolpo, a dry region of north-west Nepal at about 3,800 m, a year’s barley harvest feeds people for only seven months. Trade covers the rest.</p>
-<div><div class="months" id="months" role="img" aria-label="Seven of twelve months are fed by the barley harvest, five are not"></div>
-<div class="key"><span>7 months fed by their own barley</span><span>5 months to find</span></div></div>
-<div class="three">
-<div><h3>Drogpa: the nomads</h3><p>They live in tents on the Changtang plateau at about 4,000 m, moving with yaks, sheep and goats. In spring they gather salt at the lakes, breaking the blocks with yak horns.</p></div>
-<div><h3>Sonampa: the farmers</h3><p>They live in Tibet’s valleys and use irrigation to grow barley, wheat and peas. Animals come second and stay near the village.</p></div>
-<div><h3>Samadrog: both at once</h3><p>They farm and herd. Together the groups fit like puzzle pieces: one side has salt and wool, the other has grain.</p></div>
-</div></div></section>
-
-<section class="band sky"><div class="in">
-<h2>The clever part: salt gains value as it goes down</h2>
-<p>No money is needed. Goods are measured by volume in a <b>pathi</b>, a copper pot holding seven litres. Choose how many pots of barley a Dolpo family starts with.</p>
-<div class="ctl" id="pick" role="group" aria-label="Pots of barley to start with"></div>
-<div class="trade" id="trade" aria-live="polite"></div>
-<p class="cap">A simplified sum using the article’s rates: 1 barley for 2 salt in Tibet (1980s), 2 salt for 3 to 4 grain back in Dolpo, and 2 salt for 7 grain in the low valleys of Jumla and Botechaur. It ignores salt kept at home and food eaten on the way. Rates depended on the kind of grain. A later official rate was 17 to 21 salt for 10 grain.</p>
-</div></section>
-
-<section class="band"><div class="in">
-<h2>A goat caravan in four steps</h2>
-<div class="two" id="steps">
-<div><svg class="scene" id="s1" viewBox="0 0 560 260" role="img" aria-label="Goats tied along a rope while juniper smoke rises"></svg><h3>Prepare</h3><p>This can take two weeks. Salt is moved from 50–60 kg yak bags into small 10–12 kg goat bags. Goats are tied along a rope, 15 to 20 in a row. Loading 50 goats takes 40 to 60 minutes, and the men sing to keep them calm. A monk holds rituals and juniper is burned for a safe trip.</p></div>
-<div><svg class="scene" id="s2" viewBox="0 0 560 260" role="img" aria-label="A leader goat with red ear ornaments walks ahead of the herd and a shepherd"></svg><h3>Travel</h3><p>One or two leader goats with ear ornaments go first. A typical caravan has 60 to 70 goats, and some reach 150 to 160. Long-haired <i>chang-lu</i> goats suit the cold and short-haired <i>rong lu</i> goats suit the heat. Shepherds spin wool or play the lute as they walk.</p></div>
-<div><svg class="scene" id="s3" viewBox="0 0 560 260" role="img" aria-label="A shepherd and a farmer swap a pot of salt for a pot of grain"></svg><h3>Exchange</h3><p>Shepherds visit “ceremonial friends”, families their fathers and ancestors traded with, often of another religion. First come gifts: fruit, honey and rice one way, wool, butter and cheese the other. Then they agree the rate, which stays roughly the same each year whatever the market price.</p></div>
-<div><svg class="scene" id="s4" viewBox="0 0 560 260" role="img" aria-label="Prayer flags wave and paper prayers fly beside a white shrine"></svg><h3>Return</h3><p>Women greet the men with tea or barley beer. The family visits the village shrine, or <i>chörten</i>, burns juniper and throws small papers printed with a sacred horse into the wind, thanking the gods. The party lasts several days.</p></div>
-</div></div></section>
-
-<section class="band night"><div class="in">
-<h2>One day on the trail</h2>
-<p>The goats set the pace: six to eight hours of walking covers only 6 to 8 km.</p>
-<div class="day">
-<div style="background:#8ed0ec"><b>5 am to 1 pm</b>Walk, almost without a stop</div>
-<div style="background:#e2a91f"><b>1 pm to 7 pm</b>Unload, graze goats, fetch wood and water</div>
-<div style="background:#f08a6a"><b>7–8 pm</b>Eat</div>
-<div style="background:#b9c9d6"><b>Night</b>Sleep under the stars beside the salt bags</div></div>
-<svg id="camp" viewBox="0 0 1200 460" class="scene" style="margin:0" role="img" aria-label="Night camp with a windbreak of salt bags, a fire, tied goats and a copper measuring pot"></svg>
-<p class="cap">Supper is <b>tsampa</b> (roasted barley flour) with butter tea and a meat broth. Then comes a small forecast: throw a pinch of salt in the fire. Dry salt that crackles means a good trip. Damp salt warns of rain.</p>
-</div></section>
-
-<section class="band earth"><div class="in">
-<h2>Why the caravans are fading</h2>
-<ol class="time">
-<li><b>1862</b><p>Nepal’s prime minister puts the salt trade under control and taxes every load. Tukuche, halfway along the route, becomes the compulsory meeting point and grows rich.</p></li>
-<li><b>1928</b><p>The monopoly ends and trade is free again.</p></li>
-<li><b>1950</b><p>China annexes Tibet and the border closes for a time. Salt becomes so scarce that one pot buys six to eight pots of grain.</p></li>
-<li><b>Then, Indian salt</b><p>New roads bring cheap iodized salt by truck. Within a few years it takes over Nepal’s middle valleys. Many still prefer Tibetan salt for its whiteness and taste, and because they believe it gives “life force”.</p></li>
-<li><b>Today</b><p>Jeeps, buses and trucks are replacing even the mules on the Mustang route. Selling yartsa gunbu, a medicinal caterpillar fungus, pays better than barter: in 2017, ten could be swapped for a yak. Tourism is growing, and in Tibet nomads are being moved into villages, sometimes by force.</p></li>
-</ol></div></section>
-
-<section class="band"><div class="in two">
-<div style="display:grid;gap:14px"><h2>The big idea</h2>
-<p>A caravan was never only transport. It fed families where farming could not, kept friendships alive between Buddhists and Hindus, and was a spiritual journey for the shepherds. The author, who also studied llama caravans in the Andes, found striking similarities there.</p>
-<p>When the caravans stop, that knowledge of paths, animals, weather and partners may go with them. Little of it has been studied by archaeologists.</p></div>
-<div style="display:grid;gap:14px"><h3>Read with care</h3>
-<p>The article gives two lengths for the trip to the valleys: a fortnight in one place, three weeks to a month in another.</p>
-<p>It estimates nearly 1,500 yaks and thousands of sheep take part each year, but says no firm data exist.</p>
-<p>Its interviews with shepherds come from a 1985 visit to Mustang, so much of the daily detail describes that time.</p>
-<p class="cap">Based on Patrice Lecoq, “Salt routes and barter caravans in the Himalayan regions of Nepal and Tibet from an ethnographical perspective”, doi 10.4324/9781003179276-4. Drawings here are new and simplified, not from the article.</p></div>
-</div></section>
-
-<script>
-{
-const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const legs=(xs,y,h,w,c)=>xs.map((x,i)=>`<rect class="leg ${i%2?'b':''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/3}" fill="${c}"/>`).join('');
-const pack=(x,y,w,h,g)=>`<g class="pk"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${g?'#e2a91f':'#f7f4ec'}" stroke="#4a3228"/><path d="M${x+w*.28} ${y}v${h}M${x+w*.72} ${y}v${h}" stroke="#a8242c" stroke-width="${w*.12}"/></g>`;
-const yak=g=>legs([-25,-15,14,22],-17,17,6,'#1f1512')+`<path d="M-33-38Q-46-30-41-9Q-35-6-34-14Q-32-26-28-32Z" fill="#54392d"/><path d="M-33-36Q-26-50-6-48Q10-60 24-48Q34-42 33-26L31-9L25-13L20-7L13-12L7-6L0-12L-7-6L-14-12L-20-7L-26-12L-32-8Z" fill="#3b2822"/><path d="M-32-20L-26-12L-20-7L-14-12L-7-6L0-12L7-6L13-12L20-7L25-13L31-9L32-20Q0-13-32-20Z" fill="#251814"/><path d="M27-46Q42-46 47-34L50-22Q46-16 40-20Q31-24 27-32Z" fill="#3b2822"/><path d="M45-25L50-22Q46-16 41-19Z" fill="#cdb9a5"/><path d="M36-43Q31-58 42-61M41-42Q50-49 49-60" fill="none" stroke="#e9dfcd" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="-33" r="1.6" fill="#fff"/>`+pack(-20,-54,28,24,g);
-const goat=(g,lead,c='#f3ece0',d='#c9b9a4',noPack)=>legs([-14,-8,7,12],-13,13,3.5,'#5a463a')+`<path d="M-17-26Q-22-33-24-28L-18-20Z" fill="${d}"/><path d="M-18-25Q-8-31 10-28Q18-27 17-16L13-9L8-12L3-8L-3-12L-9-8L-17-11Z" fill="${c}"/><path d="M-18-17L-17-11L-9-8L-3-12L3-8L8-12L13-9L17-17Q0-12-18-17Z" fill="${d}"/><path d="M10-28L18-39Q23-42 26-37L31-31Q29-28 24-30L18-19Z" fill="${c}"/><path d="M26-30l0 7l-3-7Z" fill="${d}"/><path d="M19-39Q15-50 7-49M22-40Q21-51 13-54" fill="none" stroke="#6b5544" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="-36" r="1.2" fill="#221"/>`+(lead?'<path d="M17-38l-5 5l3 7l4-6Z" fill="#c92a33"/><circle cx="15" cy="-24" r="2.5" fill="#e2a91f"/>':`<path d="M18-37l-6 1l5 3Z" fill="${d}"/>`)+(noPack?'':pack(-11,-33,17,15,g));
-const mule=g=>legs([-20,-13,11,17],-23,23,5,'#4c3829')+`<path d="M-22-38Q-31-32-28-15" stroke="#3a2a1f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-23-37Q-10-43 12-39L25-58Q30-62 35-56L43-46Q41-40 34-43L24-26Q20-18 8-19Q-10-15-20-20Q-25-28-23-37Z" fill="#8a6445"/><path d="M-23-27Q-22-20-20-20Q-10-15 8-19Q20-18 24-26Q0-22-23-27Z" fill="#6d4c33"/><path d="M26-57L22-73L30-60M31-59L32-74L36-57" fill="#8a6445"/><path d="M12-39L25-59" stroke="#3a2a1f" stroke-width="4"/><path d="M38-50L43-46Q41-40 36-43Z" fill="#d8c2a8"/><circle cx="33" cy="-52" r="1.5" fill="#111"/>`+pack(-15,-49,25,25,g);
-const man=(coat='#7c1f26',staff=1)=>legs([-6,2],-15,15,5,'#2b211d')+`<path d="M-9-44Q0-50 9-44L13-12Q0-8-13-12Z" fill="${coat}"/><path d="M2-46L13-12Q7-10 2-10Z" fill="#000" opacity=".2"/><rect x="-11" y="-30" width="22" height="4" fill="#e2a91f"/><circle cy="-53" r="7" fill="#b97a52"/><path d="M-9-55Q0-69 9-55Z" fill="#3b2822"/><path d="M6-42L16-30" stroke="${coat}" stroke-width="6" stroke-linecap="round"/>${staff?'<path d="M17-50V0" stroke="#5b3d28" stroke-width="2.5"/>':''}`;
-const pot=(k)=>`<svg viewBox="0 0 38 36" aria-hidden="true"><ellipse cx="19" cy="10" rx="14" ry="7" fill="${k=='salt'?'var(--salt)':'var(--grain)'}"/><path d="M4 11Q19 20 34 11L31 30Q19 37 7 30Z" fill="#b5653a"/><path d="M22 16Q30 14 34 11L31 30Q27 33 22 34Z" fill="#8c4727"/></svg>`;
-
-/* route */
-const W=1720,H=430,P=[[0,4450],[130,4480],[300,4500],[470,4180],[720,3750],[960,3150],[1050,3000],[1230,2500],[1330,1900],[1430,1050],[1600,820],[1720,800]];
-const Y=a=>H-72-(a-800)/3700*200;
-const hy=x=>{let i=1;while(i<P.length-1&&P[i][0]<x)i++;const[a,b]=P[i-1],[c,d]=P[i];let t=Math.min(1,Math.max(0,(x-a)/(c-a)));t=t*t*(3-2*t)*.6+t*.4;return Y(b+(d-b)*t)};
-const towns=[[300,'Drabye salt lake','4,500 m'],[470,'Kyato Chongra','4,200 m'],[720,'Lo Mantang','3,700 m'],[1050,'Jomoson','3,000 m'],[1230,'Tukuche','2,500 m'],[1330,'',''],[1600,'Pokhara','800 m']];
-const st=$('stage');
-let g='';for(let x=0;x<=W;x+=8)g+=`L${x} ${hy(x).toFixed(1)}`;
-const peaks=(pts,c)=>`<path d="M0 ${H}L${pts.map(p=>p.join(' ')).join('L')}L${W} ${H}Z" fill="${c}"/>`;
-const cap=(x,y,s)=>`<path d="M${x} ${y}L${x+s} ${y+s*1.05}L${x+s*.45} ${y+s*.8}L${x+s*.1} ${y+s*1.15}L${x-s*.35} ${y+s*.75}L${x-s} ${y+s*1.05}Z" fill="var(--snow)"/>`;
-const house=(x,n)=>{let s='';for(let i=0;i<n;i++){const a=x-26+i*19,h=16+(i%2)*9,b=hy(a+8)+3;s+=`<rect x="${a}" y="${b-h}" width="17" height="${h}" fill="${i%2?'#f7f0e4':'#a8242c'}"/><rect x="${a}" y="${b-h-3}" width="17" height="4" fill="#4a3228"/><rect x="${a+6}" y="${b-h+6}" width="5" height="6" fill="#4a3228"/>`}return s};
-st.innerHTML=`<circle cx="0" cy="58" r="26" id="sun" fill="#fff3c4"/>`+
-peaks([[0,120],[120,60],[230,130],[420,90],[600,140],[800,70],[930,140],[1090,30],[1230,170],[1400,60],[1560,190],[1720,130]],'var(--far)')+
-[[120,60,34],[800,70,38],[1090,30,56],[1400,60,56]].map(a=>cap(...a)).join('')+
-peaks([[0,190],[200,150],[420,200],[640,150],[850,210],[1010,170],[1180,240],[1330,190],[1500,280],[1720,250]],'var(--mid)')+
-`<text x="1090" y="22" text-anchor="middle" font-size="14">Great Himalayan range</text>
-<path d="M0 ${H}${g}L${W} ${H}Z" fill="var(--earth)"/><path d="M0 ${H}${g.replace(/L([\d.]+) ([\d.]+)/g,(m,a,b)=>`L${a} ${+b+58}`)}L${W} ${H}Z" fill="var(--earth2)" opacity=".45"/>
-<ellipse cx="225" cy="${hy(225)+7}" rx="72" ry="8" fill="#e9f7fb"/><ellipse cx="225" cy="${hy(225)+8}" rx="56" ry="5" fill="#58b3c9"/>`+
-[470,720,1050,1230,1600].map((x,i)=>house(x,[2,4,3,4,5][i])).join('')+
-towns.filter(t=>t[1]).map(([x,n,a])=>`<text x="${x}" y="${hy(x)+27}" text-anchor="middle" font-size="16">${n}</text><text x="${x}" y="${hy(x)+45}" text-anchor="middle" font-size="14">${a}</text>`).join('')+
-`<g id="herd"></g>`;
-const N=6,GAP=62,herd=$('herd');let dir=1,q=.0,playing=!still,cam=null;
-herd.innerHTML=Array.from({length:N+1},()=>'<g></g>').join('');
-const kids=[...herd.children],kinds=[];
-const legsInfo=[
-[470,'Salt lake to Chongra market','May to July','Yaks, 60–80 kg each','Blocks of lake salt','Grain for the nomads'],
-[720,'Over the border to Lo Mantang','July to August','Yaks, 60–80 kg each','Salt, wool, skins, medicinal plants, Chinese tea','Grain for Tibet'],
-[1050,'Through Mustang to Jomoson','March to May','Mostly goats here, 10–12 kg each (yaks too)','Tibetan salt and yak tails','Barley, wheat and potatoes'],
-[1230,'Down to Tukuche, the great meeting point','September to April','Mules','Tibetan salt','Grain. The name Tukuche means “grain flat”'],
-[9999,'Down to warm Pokhara','September to April','Mules','Tibetan salt','Rice, wheat, corn, millet, honey, cotton, tobacco, pans']];
-let lastInfo='';
-const draw=()=>{
- const X=dir>0?360+q*1270:1630-q*1330+0;
- kids.forEach((k,i)=>{const x=X-dir*i*GAP*.92,herder=i==N,t=herder?'man':x<720?'yak':x<1050?'goat':'mule',key=t+dir+(i==0);
-  if(kinds[i]!==key){kinds[i]=key;k.innerHTML=t=='man'?man():t=='yak'?yak(dir<0):t=='goat'?`<g transform="scale(1.25)">${goat(dir<0,i==0,i%3==1?'#5a4438':undefined,i%3==1?'#3d2d25':undefined)}</g>`:mule(dir<0)}
-  const s=Math.atan2(hy(x+12)-hy(x-12),24)*180/Math.PI*(herder?0:.8);
-  k.setAttribute('transform',`translate(${x.toFixed(1)} ${(hy(x)+3).toFixed(1)}) rotate(${s.toFixed(1)}) scale(${dir} 1)`)});
- const w=st.clientWidth||700,s=(st.clientHeight||430)/H,vw=w/s,c=Math.max(0,Math.min(W-vw,X-dir*150-vw/2));
- const z=vw>W?W/vw:1;
- st.setAttribute('viewBox',vw>W?`0 ${H-H*z} ${W} ${H*z}`:`${c} 0 ${vw} ${H}`);
- $('sun').setAttribute('cx',(vw>W?0:c)+Math.min(vw,W)*.86);
- $('pos').value=Math.round(q*1000);
- const L=legsInfo.find(l=>X<=l[0]),id=L[0]+'|'+dir;
- if(id!=lastInfo){lastInfo=id;$('now').innerHTML=`<div><h3>${dir>0?L[1]:'Heading home: '+['Chongra to the lakes','Lo Mantang to Chongra','Jomoson to Lo Mantang','Tukuche to Jomoson','Pokhara to Tukuche'][legsInfo.indexOf(L)]}</h3><p>${L[2]}</p></div><p><b>Carried by</b>${L[3]}</p><p><b>Load</b>${dir>0?L[4]:L[5]}</p>`}
-};
-const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play';st.classList.toggle('still',!p)};
-const setDir=d=>{dir=d;$('down').setAttribute('aria-pressed',d>0);$('up').setAttribute('aria-pressed',d<0)};
-let prev=0,seen=true;
-const tick=t=>{const dt=Math.min(60,t-prev);prev=t;if(playing&&seen){q+=dt/30000;if(q>=1){q=0;setDir(-dir)}draw()}requestAnimationFrame(tick)};
-$('play').onclick=()=>setPlay(!playing);
-$('down').onclick=()=>{setDir(1);q=0;draw()};$('up').onclick=()=>{setDir(-1);q=0;draw()};
-$('pos').oninput=e=>{setPlay(false);q=e.target.value/1000;draw()};
-const io=new IntersectionObserver(e=>seen=e[e.length-1].isIntersecting);io.observe(st);
-const ro=new ResizeObserver(draw);ro.observe(st);
-setPlay(playing);draw();requestAnimationFrame(tick);
-
-/* months */
-$('months').innerHTML=Array.from({length:12},(_,i)=>{const f=i<7;return `<svg viewBox="0 0 60 110"><path d="M30 106Q28 70 30 44" stroke="${f?'var(--grain)':'var(--line)'}" stroke-width="4" fill="none"/>${f?[0,1,2,3].map(j=>`<ellipse cx="21" cy="${52-j*11}" rx="5" ry="9" transform="rotate(-28 21 ${52-j*11})" fill="var(--grain)"/><ellipse cx="39" cy="${52-j*11}" rx="5" ry="9" transform="rotate(28 39 ${52-j*11})" fill="var(--grain)"/>`).join('')+'<ellipse cx="30" cy="11" rx="5" ry="9" fill="var(--grain)"/>':'<circle cx="30" cy="38" r="17" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 5"/>'}</svg>`}).join('');
-
-/* barter */
-const pots=(n,k)=>`<div class="pots">${Array.from({length:n},(_,i)=>pot(k).replace('<svg',`<svg style="animation-delay:${i*45}ms"`)).join('')}</div>`;
-const trade=n=>{$('pick').innerHTML=[1,2,3,4].map(i=>`<button data-n="${i}" aria-pressed="${i==n}">${i} ${i==1?'pot':'pots'}</button>`).join('');
-$('trade').innerHTML=[[n,'barley','Leave Dolpo',n],[2*n,'salt','Swap in Tibet',2*n],[4*n,'grain','Or swap at home in Dolpo',`${3*n} to ${4*n}`],[7*n,'grain','Or go on to the low valleys',7*n]].map((r,i)=>`<div class="row ${i==3?'top':''}"><div>${r[2]}<strong>${r[3]} ${r[1]}</strong></div>${pots(r[0],r[1])}</div>`).join('')};
-$('pick').onclick=e=>{const b=e.target.closest('button');if(b){const n=+b.dataset.n;trade(n);$('pick').querySelector(`[data-n="${n}"]`).focus()}};
-trade(2);
-
-/* scenes */
-const at=(x,y,s,c,f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})">${c}</g>`;
-const back=(c='var(--sky)')=>`<rect width="560" height="260" fill="${c}"/><path d="M0 170L110 60L190 130L300 40L420 140L500 80L560 130V260H0Z" fill="var(--far)"/>${cap(300,40,34)}${cap(110,60,26)}<path d="M0 190Q150 160 300 185T560 175V260H0Z" fill="var(--earth)"/>`;
-const chorten=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-46" y="-18" width="92" height="18" fill="#e9e0d2"/><rect x="-36" y="-36" width="72" height="18" fill="#f7f0e4"/><path d="M-27-36Q-36-76 0-78Q36-76 27-36Z" fill="#fff"/><path d="M8-77Q36-74 27-36H12Q22-60 8-77Z" fill="#d5cabb"/><path d="M-9-78L0-122L9-78Z" fill="#e2a91f"/><circle cy="-126" r="5" fill="#a8242c"/></g>`;
-const smoke=(x,y)=>[0,1,2].map(i=>`<circle class="smoke" style="animation-delay:${-i*1.3}s" cx="${x+i*4}" cy="${y-i*8}" r="${10+i*3}" fill="#fff" opacity=".6"/>`).join('');
-$('s1').innerHTML=back()+smoke(478,150)+`<path d="M458 198Q478 150 498 198Z" fill="#3f6b3c"/><path d="M30 208H420" stroke="#5b3d28" stroke-width="4"/><path d="M30 190V226M420 190V226" stroke="#3b2822" stroke-width="7"/>`+[0,1,2,3,4].map(i=>at(75+i*72,232,1.5,goat(0,0,i%2?'#5a4438':undefined,i%2?'#3d2d25':undefined,i>2))).join('')+at(520,240,1.35,man('#7c1f26',0),-1);
-$('s1').classList.add('still');
-$('s2').innerHTML=back()+at(480,226,2,goat(0,1))+[0,1,2,3].map(i=>at(380-i*70,222+(i%2)*14,1.6,goat(0,0,i%2?'#5a4438':undefined,i%2?'#3d2d25':undefined))).join('')+at(70,234,1.5,man());
-$('s3').innerHTML=back()+at(150,240,2.1,man('#7c1f26',0))+at(410,240,2.1,man('#2f6d8c',0),-1)+`<g class="give"><svg x="190" y="150" width="50" height="47">${pot('salt')}</svg></g><g class="take"><svg x="320" y="192" width="50" height="47">${pot('grain')}</svg></g><text x="70" y="30" font-size="20">Shepherd: salt</text><text x="360" y="30" font-size="20">Farmer: grain</text>`;
-$('s4').innerHTML=back()+chorten(280,214)+['M280 92Q150 150 20 90','M280 92Q410 150 540 90'].map((d,s)=>`<path d="${d}" fill="none" stroke="#4a3228" stroke-width="2"/>`+[1,2,3,4,5,6].map(i=>{const t=i/7,x0=280,x1=s?410:150,x2=s?540:20,x=(1-t)**2*x0+2*t*(1-t)*x1+t*t*x2,y=(1-t)**2*92+2*t*(1-t)*150+t*t*90;return `<rect class="flag" style="animation-delay:${-i*.2}s" x="${x-10}" y="${y}" width="20" height="24" fill="${['#2f78b5','#fff','#c92a33','#3f8a4a','#f0c02e'][i%5]}"/>`}).join('')).join('')+[0,1,2,3].map(i=>`<rect class="paper" style="animation-delay:${-i*1.2}s" x="${330+i*28}" y="${150+i%2*20}" width="13" height="10" fill="#fff" stroke="#a8242c"/>`).join('')+at(130,240,1.6,man('#7c1f26',0))+at(180,244,1.5,man('#2f6d8c',0));
-
-/* camp */
-let c=`<rect width="1200" height="460" fill="#152a3d"/>`;
-for(let i=0;i<46;i++)c+=`<circle cx="${(i*263)%1200}" cy="${(i*71)%190}" r="${1+i%3*.6}" fill="#fff" opacity="${.4+i%4*.15}"/>`;
-c+=`<circle cx="1050" cy="70" r="30" fill="#f4efd8"/><path d="M0 270L170 130L300 230L520 100L700 240L900 140L1200 260V460H0Z" fill="#24445b"/>${cap(520,100,44).replace('var(--snow)','#a9c4d2')}<path d="M0 310Q400 270 800 305T1200 295V460H0Z" fill="#5b3b24"/><ellipse cx="600" cy="385" rx="250" ry="52" fill="#9a5c2c"/>`;
-for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)c+=`<g transform="translate(${170+i*44+r*22} ${372-r*27})"><rect width="42" height="26" rx="6" fill="#efe6d6" stroke="#4a3228"/><path d="M12 0V26M30 0V26" stroke="#a8242c" stroke-width="5"/></g>`;
-c+=`<path d="M190 420Q300 385 420 418L415 436H190Z" fill="#7c1f26"/><path d="M190 428H416" stroke="#e2a91f" stroke-width="4"/>`;
-c+=[[545,392],[640,396],[592,408]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="24" ry="13" fill="#6e6660"/>`).join('')+`<path class="flame" d="M560 392Q548 350 582 330Q584 350 596 312Q612 345 614 332Q644 360 626 392Z" fill="#ff7a2e"/><path class="flame" style="animation-delay:-.2s" d="M578 392Q572 366 594 348Q616 368 608 392Z" fill="#ffd35c"/>`+[0,1,2,3].map(i=>`<rect class="spark" style="animation-delay:${-i*.4}s" x="${570+i*16}" y="340" width="5" height="5" fill="#fff"/>`).join('');
-c+=at(500,420,1.7,man('#a8242c',0))+at(695,420,1.7,man('#2f6d8c',0),-1)+`<svg x="735" y="385" width="62" height="58">${pot('salt')}</svg><path d="M850 372H1170" stroke="#d6bd94" stroke-width="4"/><path d="M850 355V392M1170 355V392" stroke="#2b1c14" stroke-width="8"/>`+[0,1,2,3].map(i=>at(895+i*76,398,1.6,goat(0,0,i%2?'#4a362c':undefined,i%2?'#33241d':undefined,1))).join('');
-c+=[[290,285,'Wall of salt bags'],[600,275,'Fire and tea'],[766,452,'Pathi pot'],[1010,300,'Goats on a rope'],[300,456,'Blanket bed']].map(t=>`<text x="${t[0]}" y="${t[1]}" text-anchor="middle" font-size="20">${t[2]}</text>`).join('');
-$('camp').innerHTML=c;$('camp').classList.add('still');
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+#sum{font:600 21px/1.3 Laila,Georgia,serif}#sum em{font-style:normal;color:var(--red)}
+#bar{position:fixed;z-index:3;top:12px;right:12px;display:flex;gap:8px;align-items:center;background:#fff;padding:8px;border-radius:8px;box-shadow:0 4px 16px #0003}
+#at{font-weight:600;padding:0 8px;white-space:nowrap}
+#fail{position:fixed;right:16px;bottom:16px;max-width:300px;background:#fff;padding:12px;border-radius:6px}
+@media(max-width:760px){
+body{font-size:16px}
+section{align-items:flex-end;min-height:170vh;min-height:170svh;padding:60vh 12px 12px;padding-top:60svh}
+.card{width:100%;padding:16px 18px;gap:9px}
+#bar{left:12px;right:12px;justify-content:space-between}
+#labels span{font-size:13px}
 }
-</script></body></html>
+</style></head><body>
+<canvas id="gl" role="img" aria-label="A three-dimensional Himalayan landscape with a caravan walking along a mountain trail. The story is told in the text cards."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<nav id="bar" aria-label="Story controls"><button id="play">Play the journey</button><span id="at" aria-live="polite">1 of 10</span><button id="prev" aria-label="Previous scene">←</button><button id="next" aria-label="Next scene">→</button></nav>
+<main>
+<section><div class="card"><h1>How salt walked over the Himalayas to become bread</h1>
+<p>Tibet’s high lakes have salt but almost no grain. Nepal’s warm valleys have grain but no salt. For centuries, caravans joined the two.</p>
+<p>In spring the <b>Drogpa</b>, nomads who live in tents at about 4,000 m, gather salt at the lakes and break the blocks with yak horns.</p>
+<p class="cap">Scroll to travel, or press play. Drag the scene sideways to look around.</p></div></section>
+
+<section><div class="card"><h2>A relay down the mountains</h2>
+<p>The route drops from about 4,500 m to 800 m. Different animals take over as it gets lower and warmer.</p>
+<ul><li><b>Yaks</b> carry 60–80 kg each over the high, cold passes.</li>
+<li><b>Goats</b> carry 10–12 kg each on narrow trails.</li>
+<li><b>Mules</b> work the lower Kali Gandaki valley.</li></ul>
+<p class="cap">A stylised world, not a map. Each leg has its own season, from salt gathering in May to July to lowland trade in September to April.</p></div></section>
+
+<section><div class="card"><h2>Why go? The barley runs out</h2>
+<p>In Dolpo, a dry region of Nepal at about 3,800 m, one harvest feeds people for only <b>seven months</b> of the year. Trade must cover the other five.</p>
+<p>In Tibet, the <b>Sonampa</b> farm barley in the valleys, and the <b>Samadrog</b> both farm and herd. One side has salt and wool, the other has grain.</p>
+<p class="cap">Each sheaf in the field is one month.</p></div></section>
+
+<section><div class="card"><h2>Prepare: up to two weeks</h2>
+<p>Salt is moved from 50–60 kg yak bags into small 10–12 kg goat bags. Goats are tied along a rope, 15 to 20 in a row.</p>
+<p>Loading 50 goats takes 40 to 60 minutes. The men sing or whistle to keep them calm.</p>
+<p>A monk holds rituals, and juniper is burned to ask for a safe trip.</p></div></section>
+
+<section><div class="card"><h2>Travel at the speed of a goat</h2>
+<p>One or two <b>leader goats</b> with ear ornaments go first. A typical caravan has 60 to 70 goats, and some reach 160.</p>
+<p>They start before dawn, at 5 or 6 am, and stop around midday. Six to eight hours of walking covers only <b>6 to 8 km</b>.</p>
+<p>Long-haired goats suit the cold, short-haired goats the heat. Shepherds spin wool or play the lute as they walk.</p></div></section>
+
+<section><div class="card"><h2>Night beside a wall of salt</h2>
+<p>The salt bags are stacked into a windbreak. Around 7 or 8 pm everyone shares <b>tsampa</b> (roasted barley flour), butter tea and meat broth.</p>
+<p>Then comes a small forecast: throw a pinch of salt in the fire. If it is dry and crackles, the trip will go well. If it is damp, expect rain.</p>
+<p>They sleep under the stars, wrapped in blankets.</p></div></section>
+
+<section><div class="card"><h2>Exchange: salt gains value as it goes down</h2>
+<p>Shepherds trade with “ceremonial friends”, families their fathers knew, often of another religion. They swap gifts first, then agree a rate. Pots called <b>pathi</b> hold seven litres.</p>
+<p><b>Pots of barley brought from home:</b></p><div class="pick" id="pick" role="group" aria-label="Pots of barley to start with"></div>
+<p id="sum" aria-live="polite"></p>
+<p class="cap">A simplified sum: 1 barley for 2 salt in Tibet (1980s), then 2 salt for 7 grain in the low valleys of Jumla and Botechaur. Swapping back in Dolpo gives only 3 to 4 grain for 2 salt. It ignores salt kept and food eaten.</p></div></section>
+
+<section><div class="card"><h2>Return: the gods are thanked</h2>
+<p>Now the bags hold grain. Women greet the men with tea or barley beer.</p>
+<p>The family walks to the shrine, or <b>chörten</b>, burns juniper and throws small papers printed with a sacred horse into the wind.</p>
+<p>The party lasts several days.</p></div></section>
+
+<section><div class="card"><h2>Why the caravans are fading</h2>
+<ul><li><b>1862</b> Nepal taxes every load, and Tukuche becomes the compulsory salt market.</li>
+<li><b>1928</b> The monopoly ends.</li>
+<li><b>1950</b> China annexes Tibet and borders close. One pot of scarce salt buys six to eight of grain.</li>
+<li><b>Then</b> trucks bring cheap iodized Indian salt. Many still prefer Tibetan salt for its taste and “life force”.</li>
+<li><b>Today</b> jeeps and trucks replace even the mules. Selling a medicinal caterpillar fungus pays better than barter, and Tibet’s nomads are being settled in villages, sometimes by force.</li></ul></div></section>
+
+<section><div class="card"><h2>More than transport</h2>
+<p>Caravans fed families where farming could not, kept friendships alive between Buddhists and Hindus, and were a spiritual journey for the shepherds. That knowledge may vanish with them.</p>
+<p class="cap"><b>Read with care:</b> the article gives the trip as a fortnight in one place and three weeks to a month in another. Its figure of nearly 1,500 yaks a year is an estimate without firm data. Its interviews date from a 1985 visit.</p>
+<p class="cap">Based on Patrice Lecoq, “Salt routes and barter caravans in the Himalayan regions of Nepal and Tibet from an ethnographical perspective”, doi 10.4324/9781003179276-4.</p></div></section>
+</main>
+<script src="three.min.js"></script>
+<script src="journey.js"></script>
+</body></html>
